@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — SITTA</title>
+ <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="login-page">
+
+<div class="login-container">
+
+  <div class="login-card">
+    <h2 class="logo-sitta">WELCOME SITTA</h2>
+    <p class="login-subtitle">Tracking & Stok Bahan Ajar</p>
+
+    <input id="username" type="text" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+
+    <button class="primary-btn" onclick="doLogin()">Masuk</button>
+    <p id="loginError" class="error-msg" style="margin-top:10px; display:none;">
+  Username atau Password salah!
+</p>
+
+    <div class="login-links">
+      <a href="#">Daftar Akun</a> • <a href="#">Lupa Password ?</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/theme.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

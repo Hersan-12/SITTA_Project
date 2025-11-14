@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracking DO — SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  <script defer src="js/dataBahanAjar.js"></script>
+  <script defer src="js/log.js"></script>
+  <script defer src="js/tracking-app.js"></script>
+
+<script>
+function doLogout(){
+  sessionStorage.clear();
+  window.location='login.html';
+}
+</script>
+
+</head>
+<body>
+
+<div class="brand-logo">SITTA - UT</div>
+
+<div style="text-align:right;padding:10px;">
+  <button class="button" onclick="doLogout()">Logout</button>
+</div>
+
+<script>
+if(sessionStorage.getItem('logged')!=='1'){ window.location='login.html'; }
+</script>
+
+<div class="container" id="app">
+  <header class="mb-2">
+    <h1>🚚 Tracking Delivery Order</h1>
+    <a href="index.html" class="button">← Kembali</a>
+  </header>
+
+  <section class="card">
+    <h2>Tambah DO Baru</h2>
+    <div class="row-4">
+      <div><label>Nomor DO : </label><input :value="nextDO" readonly></div>
+      <div><label>NIM</label><input v-model.trim="form.nim"></div>
+      <div><label>Nama</label><input v-model.trim="form.nama"></div>
+      <div><label>Ekspedisi</label>
+        <select v-model="form.ekspedisi">
+          <option disabled value="">Pilih...</option>
+          <option v-for="p in pengirimanList" :key="p.kode" :value="p.nama">{{p.nama}}</option>
+        </select>
+      </div>
+      <div><label>Paket</label>
+        <select v-model="form.paket">
+          <option disabled value="">Pilih...</option>
+          <option v-for="p in paket" :key="p.kode" :value="p.kode">{{p.kode}} — {{p.nama}}</option>
+        </select>
+      </div>
+      <div><label>Tanggal Kirim</label><input type="date" v-model="form.tanggalKirim"></div>
+      <div><label>Total Harga</label><input :value="format(totalHarga)" readonly></div>
+    </div>
+    <div class="mt-2 small" v-if="paketDetail">
+      <div class="kbd">Isi Paket: {{paketDetail.isi.join(', ')}}</div>
+    </div>
+    <div class="actions mt-2">
+      <button class="icon-btn" @click="addDO">➕ Simpan DO</button>
+      <div class="error" v-if="error">{{error}}</div>
+    </div>
+  </section>
+
+  <section class="card mt-3">
+    <h2>Daftar Pengiriman</h2>
+    <ul class="list">
+      <li v-for="d in doList" :key="d.no" class="mb-2">
+        <div><strong>{{d.no}}</strong> — {{d.nama}} ({{d.nim}}) • {{d.status}} • {{d.ekspedisi}} • {{d.tanggalKirim}} • Rp {{format(d.total)}}</div>
+        <ul class="timeline mt-2" v-if="d.perjalanan && d.perjalanan.length">
+          <li v-for="(p,idx) in d.perjalanan" :key="idx">{{p.waktu}} — {{p.keterangan}}</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<script src="js/theme.js"></script>
+</body>
+</html>

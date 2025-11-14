@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SITTA — Sistem Informasi Tracking & Stok</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- Tambahan ini -->
+<div class="brand-logo">SITTA - UT</div>
+
+<div class="top-user">
+<button id="themeToggle" class="button" style="padding:6px 10px;cursor:pointer;">🌙 Mode Gelap</button>
+</div>
+
+<div class="page-container">
+
+  <h1 style="text-align:center; margin-top:40px;">
+    SISTEM INFORMASI TRACKING & STOK BAHAN AJAR
+  </h1>
+
+  <p style="text-align:center; opacity:0.9; margin-top:6px;">
+    Dashboard :
+  </p>
+
+  <div class="card" style="max-width:900px; margin:40px auto;">
+    <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+      <a href="stok.html" class="button big-btn">📦 Stok Bahan Ajar</a>
+      <a href="tracking.html" class="button big-btn">🚚 Tracking Delivery Order</a>
+      <a href="history.html" class="button big-btn">📜 Histori Transaksi</a>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:900px; margin:40px auto;">
+    <h3 style="text-align:center;">🎓 Deskripsi Aplikasi</h3>
+    <p style="text-align:center; margin-top:12px;">
+      Sistem Informasi Tracking dan Stok Bahan Ajar (SITTA) merupakan sebuah aplikasi yang dirancang untuk 
+      mengelola ketersediaan bahan ajar pada UPBJJ dan memantau proses pengiriman paket kepada mahasiswa.
+      Aplikasi SITTA menggunakan tampilan yg dinamis, ringan, dan mudah diakses melalui berbagai perangkat.
+    </p>
+  </div>
+
+  <p style="text-align:center; margin-top:20px; font-size:14px; color:#CFCFCF;">
+    @ Universitas Terbuka — Making Higher Education Open to All
+  </p>
+
+</div>
+
+<script>
+const u = sessionStorage.getItem('user'); 
+const r = sessionStorage.getItem('role');
+const tu = document.querySelector('.top-user');
+
+if(u && tu){
+  const roleBadge = r==='admin' 
+    ? '<span class="badge-role badge-admin">ADMIN</span>' 
+    : '<span class="badge-role badge-user">USER</span>';
+
+  tu.innerHTML = `
+    👤 ${roleBadge}
+    <button id="themeToggle" class="pill-btn">🌙 Mode Gelap</button>
+    <a href="login.html" onclick="sessionStorage.clear()" class="pill-btn">Logout</a>
+
+  `;
+}
+</script>
+
+<script src="js/theme.js"></script>
+</body>
+</html>

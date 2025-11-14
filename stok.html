@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stok Bahan Ajar — SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  <script defer src="js/dataBahanAjar.js"></script>
+  <script defer src="js/log.js"></script>
+  <script defer src="js/stok-app.js"></script>
+
+<script>
+function doLogout(){
+  sessionStorage.clear();
+  window.location='login.html';
+}
+</script>
+
+</head>
+<body>
+<div class="brand-logo">SITTA - UT</div>
+
+<div style="text-align:right;padding:10px;">
+  <button class="button" onclick="doLogout()">Logout</button>
+</div>
+
+<script>
+if(sessionStorage.getItem('logged')!=='1'){ window.location='login.html'; }
+</script>
+
+<div class="container" id="app">
+  <header class="mb-2">
+    <h1>📦 Stok Bahan Ajar</h1>
+    <a href="index.html" class="button">← Kembali</a>
+  </header>
+
+  <section class="card mt-3">
+    <h2>Filter & Sort</h2>
+    <div class="row">
+      <div>
+        <label>UT-Daerah</label>
+        <select v-model="filters.upbjj">
+          <option value="">Semua</option>
+          <option v-for="u in upbjjList" :key="u" :value="u">{{u}}</option>
+        </select>
+      </div>
+      <div>
+        <label>Kategori</label>
+        <select v-model="filters.kategori" :disabled="!filters.upbjj">
+          <option value="">Semua</option>
+          <option v-for="k in kategoriOptions" :key="k" :value="k">{{k}}</option>
+        </select>
+      </div>
+      <div>
+        <label>Sort</label>
+        <select v-model="sort.key">
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+      </div>
+      <div>
+        <label>Arah</label>
+        <select v-model="sort.dir">
+          <option value="asc">Naik</option>
+          <option value="desc">Turun</option>
+        </select>
+      </div>
+      <div>
+        <label>Hanya Warning</label>
+        <select v-model="filters.warning">
+          <option value="all">Tampilkan semua</option>
+          <option value="low">Qty &lt; Safety</option>
+          <option value="zero">Qty = 0</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="icon-btn mt-2" @click="resetFilters">Reset Filter</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mt-3">
+    <h2>Daftar Stok</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Judul</th>
+          <th>Kategori</th>
+          <th>UT-Daerah</th>
+          <th>Lokasi Rak</th>
+          <th>Harga</th>
+          <th>Qty</th>
+          <th>Safety</th>
+          <th>Status</th>
+          <th>Catatan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(s,idx) in viewRows" :key="s.kode">
+          <td>{{s.kode}}</td>
+          <td>{{s.judul}}</td>
+          <td>{{s.kategori}}</td>
+          <td>{{s.upbjj}}</td>
+          <td>
+            <div v-if="editIndex!==idx">{{s.lokasiRak}}</div>
+            <div v-else><input v-model="editRow.lokasiRak"></div>
+          </td>
+          <td>
+            <div v-if="editIndex!==idx">Rp {{format(s.harga)}}</div>
+            <div v-else><input type="number" min="0" v-model.number="editRow.harga"></div>
+          </td>
+          <td>
+            <div v-if="editIndex!==idx">{{s.qty}}</div>
+            <div v-else><input type="number" min="0" v-model.number="editRow.qty"></div>
+          </td>
+          <td>
+            <div v-if="editIndex!==idx">{{s.safety}}</div>
+            <div v-else><input type="number" min="0" v-model.number="editRow.safety"></div>
+          </td>
+          <td>
+            <span class="badge" :class="statusClass(s)">{{statusText(s)}}</span>
+          </td>
+          <td v-html="s.catatanHTML"></td>
+          <td class="actions">
+            <button v-if="editIndex!==idx" class="icon-btn" @click="startEdit(idx,s)">✏️</button>
+            <template v-else>
+              <button class="icon-btn" @click="saveEdit(idx)">💾</button>
+              <button class="icon-btn" @click="cancelEdit">↩️</button>
+            </template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div v-if="editError" class="error mt-2">{{editError}}</div>
+  </section>
+
+  <section class="card mt-3">
+    <h2>Tambah Bahan Ajar</h2>
+    <div class="row-4">
+      <div><label>Kode</label><input v-model.trim="newItem.kode" placeholder="EKMAxxxx"></div>
+      <div><label>Judul</label><input v-model.trim="newItem.judul"></div>
+      <div><label>Kategori</label>
+        <select v-model="newItem.kategori">
+          <option disabled value="">Pilih...</option>
+          <option v-for="k in kategoriList" :key="k">{{k}}</option>
+        </select>
+      </div>
+      <div><label>UT-Daerah</label>
+        <select v-model="newItem.upbjj">
+          <option disabled value="">Pilih...</option>
+          <option v-for="u in upbjjList" :key="u">{{u}}</option>
+        </select>
+      </div>
+      <div><label>Lokasi Rak</label><input v-model.trim="newItem.lokasiRak" placeholder="R1-A1"></div>
+      <div><label>Harga</label><input type="number" min="0" v-model.number="newItem.harga"></div>
+      <div><label>Qty</label><input type="number" min="0" v-model.number="newItem.qty"></div>
+      <div><label>Safety</label><input type="number" min="0" v-model.number="newItem.safety"></div>
+      <div class="mt-2" style="grid-column:1/-1">
+        <label>Catatan : </label>
+        <textarea rows="2" v-model="newItem.catatanHTML"></textarea>
+      </div>
+    </div>
+    <div class="actions mt-2">
+      <button class="icon-btn" @click="addItem">➕ Tambah</button>
+      <div class="error" v-if="addError">{{addError}}</div>
+    </div>
+    <div class="small mt-2">Tip : Status Otomatis — <span class="badge ok">Aman</span> / <span class="badge warn">Menipis</span> / <span class="badge danger">Kosong</span></div>
+  </section>
+</div>
+
+<script src="js/theme.js"></script>
+</body>
+</html>

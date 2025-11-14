@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histori Transaksi — SITTA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+  <script defer src="js/log.js"></script>
+  <script defer src="js/history-app.js"></script>
+</head>
+
+<body>
+
+<div class="brand-logo">SITTA - UT</div>
+
+<div style="text-align:right;padding:10px;">
+  <button class="button" onclick="sessionStorage.clear(); window.location='login.html'">Logout</button>
+</div>
+
+<script>
+if(sessionStorage.getItem('logged')!=='1'){ window.location='login.html'; }
+</script>
+
+<div class="container" id="app">
+  <header class="mb-2">
+    <h1>📜 Histori Transaksi</h1>
+    <a href="index.html" class="button">← Kembali</a>
+  </header>
+
+  <section class="card mt-3">
+    <div class="row-4">
+      <div>
+        <label>Jenis</label>
+        <select v-model="filter.type">
+          <option value="">Semua</option>
+          <option value="pengiriman">Pengiriman</option>
+          <option value="stok">Stok</option>
+        </select>
+      </div>
+      <div>
+        <label>Cari</label>
+        <input v-model.trim="filter.q" placeholder="DO, kode, nama, dsb."/>
+      </div>
+      <div>
+        <label>Urut</label>
+        <select v-model="sort.dir">
+          <option value="desc">Terbaru</option>
+          <option value="asc">Terlama</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="icon-btn mt-2" @click="clearAll">🧹 Bersihkan</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mt-3">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Jenis</th>
+          <th>Judul</th>
+          <th>Detail</th>
+          <th>User</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(r,idx) in rows" :key="idx">
+          <td>{{r.t}}</td>
+          <td><span class="badge" :class="r.type==='pengiriman' ? 'ok' : 'warn'">{{r.type}}</span></td>
+          <td>{{r.title}}</td>
+          <td>{{r.detail}}</td>
+          <td>{{r.actor}}</td>
+        </tr>
+        <tr v-if="!rows.length">
+          <td colspan="5" class="small">Belum ada catatan.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="js/theme.js"></script>
+</body>
+</html>
